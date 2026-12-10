@@ -1,0 +1,748 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#080d18">
+<title>Lucky Binary X Pro | Signal Generator</title>
+<style>
+:root{--bg:#080d18;--line:#263750;--gold:#f4c45e;--cyan:#55d6e8;--muted:#91a2ba;--white:#f2f6ff;--green:#38d9a0;--red:#ff7185}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{min-height:100%;background:var(--bg);color-scheme:dark}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -15%,#1b3555 0,transparent 48%),var(--bg);color:var(--white);font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:0 0 calc(22px + env(safe-area-inset-bottom))}
+.app{width:100%;max-width:520px;margin:0 auto;min-height:100vh}
+header{padding:calc(16px + env(safe-area-inset-top)) 17px 15px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);background:#0a1220cc;position:sticky;top:0;z-index:5;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+.brand{display:flex;align-items:center;gap:11px}
+.logo{height:42px;width:42px;border-radius:14px;background:linear-gradient(135deg,#ffe08a,#e99a36);display:grid;place-items:center;color:#101827;font-weight:900;font-size:18px;box-shadow:0 5px 20px #f4c45e35}
+.brand-name{font-size:15px;font-weight:900;letter-spacing:.7px}
+.brand-sub{font-size:9px;color:var(--muted);letter-spacing:1.7px;margin-top:3px}
+.pill{font-size:9px;color:var(--green);border:1px solid #38d9a055;background:#38d9a012;border-radius:20px;padding:7px 9px;white-space:nowrap}
+main{padding:17px 14px 25px}
+.intro{margin:2px 3px 17px}
+.intro h1{font-size:25px;line-height:1.15;letter-spacing:-.8px;margin:0 0 7px}
+.intro h1 span{color:var(--gold)}
+.intro p{font-size:12px;color:var(--muted);line-height:1.5;margin:0}
+.panel{background:linear-gradient(155deg,#142139,#0e1727);border:1px solid var(--line);border-radius:19px;padding:16px;margin-bottom:15px;box-shadow:0 14px 35px #0003}
+.panel-title{display:flex;justify-content:space-between;align-items:center;margin:0 0 15px}
+.panel-title h2{font-size:12px;letter-spacing:1px;margin:0}
+.tag{font-size:9px;color:var(--gold);border:1px solid #f4c45e55;border-radius:20px;padding:5px 8px}
+
+/* clock */
+.clock{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.clock .hm{font-size:38px;font-weight:900;letter-spacing:-1px;line-height:1;font-variant-numeric:tabular-nums}
+.clock .day{margin-top:8px;font-size:12px;font-weight:700}
+.clock .zone{color:var(--muted);font-size:10px;margin-top:3px}
+.ring{position:relative;width:78px;height:78px;flex:none}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring .trk{fill:none;stroke:#263750;stroke-width:7}
+.ring .prg{fill:none;stroke:url(#rg);stroke-width:7;stroke-linecap:round;stroke-dasharray:326.7;stroke-dashoffset:0}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:17px;font-weight:900;font-variant-numeric:tabular-nums}
+
+/* form */
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.field{min-width:0}.field.wide{grid-column:1/-1}
+label.lbl{display:block;font-size:10px;letter-spacing:.7px;color:#a8b7cc;margin:0 0 7px 2px;text-transform:uppercase}
+select{display:block;width:100%;height:48px;border-radius:12px;border:1px solid #30415c;background-color:#091322;color:var(--white);font-size:14px;padding:0 32px 0 12px;outline:none;-webkit-appearance:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2391a2ba' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 13px center}
+select option{background:#0c1524;color:#fff}
+select:focus{border-color:var(--cyan);box-shadow:0 0 0 3px #55d6e81a}
+.check{display:flex;gap:13px;align-items:center;padding:12px;border:1px solid #273a55;border-radius:14px;cursor:pointer;margin-top:12px;background:#091321}
+.check input{position:absolute;opacity:0;width:1px;height:1px}
+.check .box{flex:none;width:38px;height:22px;border-radius:20px;background:#1a2940;border:1px solid #344761;position:relative;transition:.18s}
+.check .box::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:var(--muted);transition:.18s}
+.check input:checked + .box{background:#f4c45e30;border-color:var(--gold)}
+.check input:checked + .box::after{left:18px;background:var(--gold)}
+.check input:focus-visible + .box{outline:2px solid var(--cyan);outline-offset:2px}
+.check strong{display:block;font-size:12px;font-weight:800}
+.check small{display:block;color:var(--muted);font-size:10px;line-height:1.4;margin-top:2px}
+.go{width:100%;height:53px;margin-top:16px;border:0;border-radius:14px;background:linear-gradient(100deg,#ffdc7d,#efa044);color:#161b25;font-size:13px;font-weight:900;letter-spacing:.4px;cursor:pointer;box-shadow:0 8px 24px #f4c45e26}
+.go:active,.ghost:active{transform:scale(.985)}
+.go:disabled{opacity:.6;cursor:progress}
+.bar{height:5px;border-radius:9px;background:#1a2940;margin-top:14px;overflow:hidden;display:none}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--gold));transition:width .25s}
+.status{margin:12px 2px 0;min-height:16px;color:#7588a3;font-size:11px;line-height:1.45}
+.status.warn{color:var(--gold)}
+
+/* output */
+.outhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:13px}
+.outhead h2{font-size:12px;letter-spacing:1px;margin:0}
+.count{font-size:10px;color:var(--muted);background:#1a2940;padding:6px 9px;border-radius:20px;margin-left:6px}
+.sig{list-style:none;margin:0;padding:0;max-height:520px;overflow:auto;display:flex;flex-direction:column;gap:9px}
+.sig[hidden]{display:none}
+.sig li{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#091321;border:1px solid #273a55;border-radius:14px;padding:13px 12px;font:500 14px/1.3 'Noto Sans Math','Cambria Math','Segoe UI Symbol','Apple Symbols',system-ui,sans-serif;letter-spacing:.2px;white-space:nowrap;overflow-x:auto}
+.sig li::after{content:"CALL";flex:none;font:900 11px system-ui,sans-serif;letter-spacing:.5px;padding:9px 10px;border-radius:10px;min-width:62px;text-align:center;color:var(--green);background:#38d9a018;border:1px solid #38d9a055}
+.sig li.put::after{content:"PUT";color:var(--red);background:#ff718518;border-color:#ff718555}
+.empty{border:1px dashed #344762;border-radius:14px;text-align:center;padding:30px 15px;color:#8496af;font-size:11px;line-height:1.6}
+.empty b{display:block;color:#d3deee;font-size:13px;margin-bottom:4px}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:13px}
+.ghost{height:47px;border:1px solid #344761;border-radius:12px;background:#1a2940;color:#edf4ff;font-size:11px;font-weight:800;letter-spacing:.3px;cursor:pointer}
+.ghost:disabled{opacity:.4;cursor:default}
+.foot{text-align:center;color:#778aa5;font-size:10px;margin-top:4px}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+@media(min-width:700px){body{padding:25px 15px}.app{border:1px solid #1b2a40;border-radius:24px;overflow:hidden;min-height:calc(100vh - 50px);box-shadow:0 25px 80px #0007}header{position:relative}}
+@media(max-width:360px){main{padding-left:11px;padding-right:11px}.panel{padding:13px}.fields{gap:10px}select{font-size:13px;padding-left:9px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* ---------- license gate ---------- */
+body.lbx-locked .app{display:none}
+.lbx-gate{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;
+	padding:calc(20px + env(safe-area-inset-top)) 20px calc(20px + env(safe-area-inset-bottom));
+	background:radial-gradient(ellipse at 50% -15%,#1b3555 0,transparent 48%),var(--bg)}
+.lbx-gate.lbx-hide{display:none}
+.lbx-card{width:100%;max-width:380px;padding:26px 22px;border-radius:19px;border:1px solid var(--line);
+	background:linear-gradient(155deg,#142139,#0e1727);box-shadow:0 14px 35px #0003}
+.lbx-card h2{margin:0 0 8px;font-size:19px;font-weight:800;line-height:1.3;color:var(--white)}
+.lbx-card p{margin:0 0 20px;color:var(--muted);font-size:13.5px;line-height:1.5}
+.lbx-btn{display:block;width:100%;padding:13px 16px;border:0;border-radius:13px;cursor:pointer;text-align:center;text-decoration:none;
+	font:800 14px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;color:#101827;background:linear-gradient(135deg,#ffe08a,#e99a36)}
+.lbx-btn.lbx-alt{margin-top:10px;color:var(--white);background:#1a2940;border:1px solid var(--line)}
+.lbx-btn:focus-visible,.lbx-input:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+.lbx-input{display:block;width:100%;margin:0 0 10px;padding:12px 14px;border-radius:13px;border:1px solid var(--line);
+	background:#0b1424;color:var(--white);font:700 15px system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:.05em}
+.lbx-days{font-size:9px;color:var(--gold);letter-spacing:1.2px;margin-top:3px}
+.lbx-hide{display:none}
+</style>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+</head>
+<body class="lbx-locked">
+
+<div class="lbx-gate" id="lbxGate" role="dialog" aria-modal="true" aria-labelledby="lbxTitle">
+	<div class="lbx-card">
+		<h2 id="lbxTitle">Checking your access</h2>
+		<p id="lbxMsg" aria-live="polite">One moment.</p>
+		<div id="lbxKeyWrap" class="lbx-hide">
+			<input class="lbx-input" id="lbxKey" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="LBX-XXXX-XXXX" aria-label="License key">
+			<button class="lbx-btn" id="lbxKeyBtn" type="button">Unlock with key</button>
+		</div>
+		<a class="lbx-btn lbx-alt lbx-hide" id="lbxBot" href="https://t.me/LuckyBinaryXPro_bot" target="_blank" rel="noopener">Open the bot</a>
+		<button class="lbx-btn lbx-alt lbx-hide" id="lbxRetry" type="button">Try again</button>
+	</div>
+</div>
+
+<div class="app">
+<header>
+	<div class="brand"><div class="logo">LX</div><div><div class="brand-name">LUCKY BINARY X PRO</div><div class="brand-sub">SIGNAL GENERATOR</div></div></div>
+	<div class="pill">● READY</div>
+</header>
+<main>
+	<section class="intro"><h1>Generate your <span>next signals.</span></h1><p>Set your preferences below and create your list of signals in time order.</p></section>
+
+	<section class="panel clock" aria-label="Current time">
+		<div>
+			<div class="hm" id="clkHM">--:--</div>
+			<div class="day" id="clkDay"></div>
+			<div class="zone" id="clkZone"></div>
+		</div>
+		<div class="ring" aria-hidden="true">
+			<svg viewBox="0 0 120 120">
+				<defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#55d6e8"/><stop offset="1" stop-color="#f4c45e"/></linearGradient></defs>
+				<circle class="trk" cx="60" cy="60" r="52"/>
+				<circle class="prg" id="clkRing" cx="60" cy="60" r="52"/>
+			</svg>
+			<b id="clkS">00</b>
+		</div>
+	</section>
+
+	<form class="panel setup" id="formHist" onsubmit="return false" aria-label="Signal setup">
+		<div class="panel-title"><h2>⚙ SIGNAL SETTINGS</h2><span class="tag">SETUP 01</span></div>
+		<div class="fields">
+			<div class="field wide">
+				<label class="lbl" for="cbAtivo">Currency pair</label>
+				<select name="cbAtivo" id="cbAtivo">
+					<option value="0" selected>All major currencies</option>
+					<option value="EUR_USD">EURUSD</option><option value="GBP_USD">GBPUSD</option><option value="USD_JPY">USDJPY</option><option value="USD_CHF">USDCHF</option><option value="USD_CAD">USDCAD</option><option value="AUD_USD">AUDUSD</option><option value="GBP_AUD">GBPAUD</option><option value="EUR_AUD">EURAUD</option><option value="EUR_JPY">EURJPY</option><option value="GBP_CAD">GBPCAD</option><option value="EUR_CHF">EURCHF</option><option value="AUD_CAD">AUDCAD</option><option value="GBP_CHF">GBPCHF</option><option value="EUR_GBP">EURGBP</option><option value="AUD_CHF">AUDCHF</option><option value="CAD_JPY">CADJPY</option><option value="GBP_JPY">GBPJPY</option><option value="EUR_CAD">EURCAD</option><option value="AUD_JPY">AUDJPY</option><option value="GBP_NZD">GBPNZD</option>
+				</select>
+			</div>
+			<div class="field"><label class="lbl" for="selOrderType">Direction</label><select id="selOrderType"><option value="CALL" selected>CALL</option><option value="PUT">PUT</option></select></div>
+			<div class="field"><label class="lbl" for="selCandleTime">Expiration</label><select id="selCandleTime"><option value="M1" selected>M1</option><option value="M5">M5</option><option value="M15">M15</option></select></div>
+			<div class="field"><label class="lbl" for="selMartingales">Martingales</label><select id="selMartingales"><option value="0" selected>0</option><option value="1">1</option><option value="2">2</option></select></div>
+			<div class="field"><label class="lbl" for="selDays">Trick</label><select id="selDays"><option value="47" selected>Trick for Minute</option><option value="11">Trick for 5 Minute</option><option value="3">Trick for 15 Minute</option></select></div>
+			<div class="field">
+				<label class="lbl" for="selPercentageMin">Minimum win rate</label>
+				<select id="selPercentageMin"><option value="90" selected>90%</option><option value="91">91%</option><option value="92">92%</option><option value="93">93%</option><option value="94">94%</option><option value="95">95%</option><option value="96">96%</option><option value="97">97%</option><option value="98">98%</option><option value="99">99%</option><option value="100">100%</option></select>
+			</div>
+			<div class="field">
+				<label class="lbl" for="selPercentageMax">Maximum win rate</label>
+				<select id="selPercentageMax"><option value="90">90%</option><option value="91">91%</option><option value="92">92%</option><option value="93">93%</option><option value="94">94%</option><option value="95">95%</option><option value="96">96%</option><option value="97">97%</option><option value="98">98%</option><option value="99">99%</option><option value="100" selected>100%</option></select>
+			</div>
+		</div>
+
+		<label class="check">
+			<input type="checkbox" id="chkUpcoming"><span class="box"></span>
+			<span><strong>Only upcoming signals</strong><small>Hide every signal at or before the current time</small></span>
+		</label>
+		<label class="check">
+			<input type="checkbox" id="chkMono" checked><span class="box"></span>
+			<span><strong>Stylish signal font</strong><small>Saves signals like 𝙼𝟷 𝙴𝚄𝚁𝚄𝚂𝙳 𝟷𝟷:𝟺𝟺 𝙲𝙰𝙻𝙻</small></span>
+		</label>
+
+		<button type="button" class="go" id="btnGo" onclick="getHistoric()">✦ GENERATE SIGNALS</button>
+		<div class="bar" id="bar"><i id="barFill"></i></div>
+		<div class="status" id="status" role="status" aria-live="polite"></div>
+	</form>
+
+	<section class="panel out" aria-label="Signals">
+		<div class="outhead"><h2>SIGNALS</h2><span class="count" id="count">0</span></div>
+		<div class="empty" id="empty"><b>Your signal list is empty</b>Tap “Generate Signals” to create your entries. They appear here in time order, in your local time.</div>
+		<ul class="sig" id="sigList" hidden></ul>
+		<div class="acts">
+			<button type="button" class="ghost" id="btnCopy" onclick="copySignals()" disabled>▣ &nbsp; COPY LIST</button>
+			<button type="button" class="ghost" id="btnSave" onclick="saveSignals()" disabled>↓ &nbsp; DOWNLOAD TXT</button>
+		</div>
+	</section>
+	<div class="foot">Lucky Binary X Pro</div>
+</main>
+</div>
+
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.3.1/jquery.min.js"></script>
+<script>
+/* ---------- state ---------- */
+var ALL_PAIRS = [
+	"EUR_USD","GBP_AUD","EUR_AUD","EUR_JPY","GBP_CAD","USD_JPY","EUR_CHF","AUD_CAD",
+	"GBP_CHF","EUR_GBP","AUD_CHF","CAD_JPY","GBP_JPY","EUR_CAD","AUD_JPY","GBP_NZD"
+];
+var listPairs = ALL_PAIRS.slice();
+var listBestPairTimes = [];
+var percentageMin = 90;
+var percentageMax = 100;
+var candleTime = 'M1';
+var daysAnalyse = 47;
+var martingales = 0;
+var orderType = 'CALL';
+var timeInit = 2;
+var timeEnd = 18;
+var cbAtivo = 0;
+var requestNumber = 0;
+
+var scanTotal = 0, errorCount = 0, scanning = false, hasRun = false, lastText = '';
+
+/* ---------- scan flow ---------- */
+function getHistoric() {
+	if (window.__lbxOK !== true) return;
+	if (scanning) return;
+	$('body').css('cursor', 'progress');
+	listBestPairTimes = [];
+	getParameter();
+	if (cbAtivo == 0) {
+		listPairs = ALL_PAIRS.slice();
+	} else {
+		listPairs = [cbAtivo];
+	}
+	requestNumber = listPairs.length;
+	scanTotal = requestNumber;
+
+	var count = CalculateCountCandles();
+	if (count > 50000) {
+		$('body').css('cursor', 'default');
+		setStatus('That is too much history to request. Pick a smaller trick.', true);
+		return;
+	}
+
+	startScan();
+	for (var i = 0; i < listPairs.length; i++) {
+		callHistoricData(listPairs[i], count, cbAtivo);
+	}
+}
+
+function ErrorHistoric(error) {
+	errorCount++;
+	requestNumber--;
+	UpdateProgress();
+	if (requestNumber == 0) {
+		DownloadTxt();
+	}
+}
+
+/* ---------- calculations (unchanged from the original tool) ---------- */
+			function getParameter() {
+				percentageMin = $('#selPercentageMin').val();
+				percentageMax = $('#selPercentageMax').val();
+				candleTime = $('#selCandleTime').val();
+				daysAnalyse = $('#selDays').val();
+				martingales = $('#selMartingales').val();
+				orderType = $('#selOrderType').val();
+				timeInit = $('#selTimeInit').val();
+				timeEnd = $('#selTimeEnd').val();
+				cbAtivo = $('#cbAtivo').val();
+			}
+
+		function CalculateCountCandles() {
+				var minutes = 15; // DEFAULT FOR M15
+				switch (candleTime) {
+					case 'M2':
+						minutes = 2;
+						break;
+						case 'M2':
+						minutes = 2;
+						break;
+					case 'M10':
+						minutes = 10;
+						break;
+					case 'M15':
+						minutes = 15;
+						break;
+					case 'M30':
+						minutes = 30;
+						break;
+					case 'H1':
+						minutes = 60;
+						break;
+					case 'H2':
+						minutes = 120;
+						break;
+					case 'H4':
+						minutes = 240;
+						break;
+				}
+
+
+				var count = 60 / minutes;
+				count = 24 * count;
+				count = count * daysAnalyse;
+				return count;
+			}
+
+			function callHistoricData(pair, count, cbAtivo) {
+				var count_i = 0;
+				if (cbAtivo == 0) {
+					//var urlHist = "https://api-fxtrade.oanda.com/v1/candles?instrument="+pair+"&start=1565395200&end=1569283200&granularity=M1";
+					//var urlHist = "https://api-fxtrade.oanda.com/v1/candles?instrument="+pair+"&start="+startDate+"&end="+endDate+"&granularity="+candleTime+"&candleFormat=midpoint";
+					//var urlHist = "https://api-fxpractice.oanda.com/v3/instruments/"+pair+"/candles?from="+startDate+"&to="+endDate+"&granularity="+candleTime+"";
+					var urlHist =
+						'https://api-fxpractice.oanda.com/v3/instruments/' +
+						pair +
+
+						'/candles?granularity=' +
+						candleTime +
+						'&count=' +
+						count;
+					$.ajax({
+						url: urlHist,
+						headers: {
+							Authorization: 'Bearer eb2326208921b413a87728832f191f03-d9be68b74884f7d3107b9f05ca305319',
+						},
+						type: 'GET',
+						success: function (result) {
+							CalculateHistoric(result);
+						},
+						error: function (error) {
+							ErrorHistoric(error);
+						},
+					});
+				} else {
+					if (count_i == 0) {
+						//(cbAtivo == pair && count_i == 0 ){
+						//alert(cbAtivo);
+						//count_i ++;
+						var urlHist =
+							'https://api-fxpractice.oanda.com/v3/instruments/' +
+							pair +
+							'/candles?granularity=' +
+							candleTime +
+							'&count=' +
+							count;
+						$.ajax({
+							url: urlHist,
+							headers: {
+								Authorization:
+									'Bearer  eb2326208921b413a87728832f191f03-d9be68b74884f7d3107b9f05ca305319',
+							},
+							type: 'GET',
+							success: function (result) {
+								CalculateHistoric(result);
+							},
+							error: function (error) {
+								ErrorHistoric(error);
+							},
+						});
+					}
+				}
+			}
+
+			function CalculateHistoric(result) {
+				var candles = result.candles;
+				var candlesResult = [];
+				for (var i = 0; i < candles.length; i++) {
+					var candle = candles[i];
+
+					var item = new Object();
+					item.resultValue = candle.mid.o - candle.mid.c;
+					item.date = ConvertDate(candle.time);
+					item.result = GetStringResult(item.resultValue);
+					item.percentDif = (item.resultValue * 100) / candle.mid.o;
+					if (item.result === orderType) {
+						item.win = true;
+					} else {
+						item.win = false;
+					}
+
+					//if(CheckTime(item.date)){
+
+					var arrayTime = item.date.time.split(':');
+
+					if (parseInt(arrayTime[0]) < parseInt(timeInit) || parseInt(arrayTime[0]) > parseInt(timeEnd)) {
+						continue;
+					}
+					candlesResult.push(item);
+				}
+				var martinGaleResult = candlesResult;
+				if (martingales > 0) {
+					martinGaleResult = [];
+					for (var i = 0; i < candlesResult.length; i++) {
+						var candle = candlesResult[i];
+						candle.nextCandles = GetNextMartingales(candlesResult, i);
+						candle.win = candle.win === false ? GetMartingaleResult(candle) : true;
+						martinGaleResult.push(candle);
+					}
+				}
+
+				var timeGroupedCandles = Array.from(new Set(martinGaleResult.map((s) => s.date.time))).map((time) => {
+					return {
+						time: time,
+						candles: martinGaleResult.filter((s) => s.date.time === time),
+						pair: result.instrument,
+					};
+				});
+
+				for (var i = 0; i < timeGroupedCandles.length; i++) {
+					var currentGroup = timeGroupedCandles[i];
+
+					currentGroup.winrate = 0;
+					currentGroup.averageTickDif = 0;
+					for (var z = 0; z < currentGroup.candles.length; z++) {
+						var candle = currentGroup.candles[z];
+
+						if (candle.win == true) {
+							currentGroup.winrate++;
+							currentGroup.averageTickDif += item.percentDif;
+						}
+					}
+					currentGroup.averageTickDif = currentGroup.averageTickDif / currentGroup.winrate;
+
+					currentGroup.winrate = (currentGroup.winrate * 100) / currentGroup.candles.length;
+
+					if (currentGroup.winrate >= percentageMin && currentGroup.winrate <= percentageMax) {
+						listBestPairTimes.push(currentGroup);
+						continue;
+					}
+				}
+				requestNumber--;
+				UpdateProgress();
+				if (requestNumber == 0) {
+					DownloadTxt();
+				}
+			}
+
+			function CheckTime(date) {
+				var minDate = new Date();
+				return true;
+			}
+
+			function GetMartingaleResult(candle) {
+				var anyWin = candle.nextCandles.find((s) => s.win === true);
+
+				return anyWin != undefined && anyWin != null > 0 ? true : false;
+			}
+
+			function GetNextMartingales(listCandles, index) {
+				var nextCandles = [];
+				var candle = listCandles[index];
+				if (martingales > 0 && parseInt(index) + parseInt(martingales) < listCandles.length) {
+					for (var i = 1; i <= martingales; i++) {
+						var nextCandle = listCandles[index + i];
+						nextCandles.push(nextCandle);
+					}
+					return nextCandles;
+				} else {
+					return nextCandles;
+				}
+			}
+
+			function GetStringResult(value) {
+				if (value > 0) {
+					return 'PUT';
+				} else if (value < 0) {
+					return 'CALL';
+				} else {
+					return 'DRAW';
+				}
+			}
+
+			function ConvertDate(time) {
+				//var stringDate = unixTimestamp.toString().slice(0, -6);
+				//unixTimestamp = parseInt(stringDate);
+				var dateObj = new Date(time);
+				var timeObj = new Object();
+				timeObj.date = dateObj;
+
+				timeObj.time = dateObj.getHours() + ':' + dateObj.getMinutes() ;
+
+				return timeObj;
+			}
+
+/* ---------- output ---------- */
+function pad(n) { return (n < 10 ? '0' : '') + n; }
+
+function toMono(str) {
+	return Array.from(str).map(function (ch) {
+		var c = ch.charCodeAt(0);
+		if (c >= 65 && c <= 90) return String.fromCodePoint(0x1D670 + c - 65);
+		if (c >= 97 && c <= 122) return String.fromCodePoint(0x1D68A + c - 97);
+		if (c >= 48 && c <= 57) return String.fromCodePoint(0x1D7F6 + c - 48);
+		return ch;
+	}).join('');
+}
+
+function buildSignalRows() {
+	var now = new Date();
+	var nowMin = now.getHours() * 60 + now.getMinutes();
+	var onlyUpcoming = $('#chkUpcoming').is(':checked');
+	var rows = listBestPairTimes.map(function (g) {
+		var p = g.time.split(':');
+		var h = parseInt(p[0], 10), m = parseInt(p[1], 10);
+		return { min: h * 60 + m, hh: pad(h), mm: pad(m), pair: g.pair.replace('_', '') };
+	});
+	if (onlyUpcoming) {
+		rows = rows.filter(function (r) { return r.min > nowMin; });
+	}
+	rows.sort(function (a, b) {
+		return a.min - b.min || (a.pair < b.pair ? -1 : a.pair > b.pair ? 1 : 0);
+	});
+	return rows;
+}
+
+function formatLine(r) {
+	var s = candleTime + ' ' + r.pair + ' ' + r.hh + ':' + r.mm + ' ' + orderType;
+	return $('#chkMono').is(':checked') ? toMono(s) : s;
+}
+
+function refreshOutput(autoDownload) {
+	if (!hasRun) return;
+	var rows = buildSignalRows();
+	var lines = rows.map(formatLine);
+	var $list = $('#sigList').empty();
+	lines.forEach(function (l) {
+		$('<li>').text(l).toggleClass('put', orderType === 'PUT').appendTo($list);
+	});
+	$('#count').text(rows.length);
+	$list.prop('hidden', rows.length === 0);
+	$('#empty').toggle(rows.length === 0);
+	lastText = lines.join('\r\n');
+	$('#btnCopy, #btnSave').prop('disabled', rows.length === 0);
+
+	if (rows.length === 0) {
+		$('#empty').html('<b>No signals to show</b>' + (listBestPairTimes.length === 0
+			? 'No time slot matched your win-rate range. Choose another trick or widen the range.'
+			: 'Every signal is at or before the current time. Untick “Only upcoming signals” to see them all.'));
+	}
+
+	var msg = rows.length + (rows.length === 1 ? ' signal ready.' : ' signals ready.');
+	if (rows.length === 0) msg = 'No signals found.';
+	if (errorCount > 0) msg += ' ' + errorCount + (errorCount === 1 ? ' pair' : ' pairs') + ' could not load.';
+	setStatus(msg, rows.length === 0 || errorCount > 0);
+
+	if (autoDownload && rows.length > 0) saveSignals();
+}
+
+function DownloadTxt() {
+	endScan();
+	hasRun = true;
+	refreshOutput(true);
+}
+
+function saveSignals() {
+	if (!lastText) return;
+	download(percentageMin + ' - ' + percentageMax + '_' + orderType + '_' + candleTime + ' Lucky Binary X Pro.txt', lastText);
+}
+
+function download(filename, text) {
+	$('body').css('cursor', 'default');
+	var element = document.createElement('a');
+	element.setAttribute('href', 'data:text/plain;charset=utf-8,' + encodeURIComponent(text));
+	element.setAttribute('download', filename);
+	element.style.display = 'none';
+	document.body.appendChild(element);
+	element.click();
+	document.body.removeChild(element);
+}
+
+function copySignals() {
+	if (!lastText) return;
+	var text = lastText.replace(/\r\n/g, '\n');
+	var done = function () {
+		var $b = $('#btnCopy').text('Copied');
+		setTimeout(function () { $b.text('▣  COPY LIST'); }, 1500);
+	};
+	var fallback = function () {
+		var ta = document.createElement('textarea');
+		ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+		document.body.appendChild(ta); ta.select();
+		try { document.execCommand('copy'); done(); } catch (e) { setStatus('Copy failed. Use Download instead.', true); }
+		document.body.removeChild(ta);
+	};
+	if (navigator.clipboard && navigator.clipboard.writeText) {
+		navigator.clipboard.writeText(text).then(done, fallback);
+	} else {
+		fallback();
+	}
+}
+
+/* ---------- progress + status ---------- */
+function setStatus(msg, warn) {
+	$('#status').text(msg).toggleClass('warn', !!warn);
+}
+function startScan() {
+	scanning = true; errorCount = 0;
+	$('#btnGo').prop('disabled', true).text('Scanning…');
+	$('#bar').show(); $('#barFill').css('width', '0%');
+	setStatus('Scanning 0 of ' + scanTotal + (scanTotal === 1 ? ' pair' : ' pairs') + '…');
+}
+function UpdateProgress() {
+	var done = scanTotal - requestNumber;
+	$('#barFill').css('width', (scanTotal ? done * 100 / scanTotal : 0) + '%');
+	if (requestNumber > 0) setStatus('Scanning ' + done + ' of ' + scanTotal + (scanTotal === 1 ? ' pair' : ' pairs') + '…');
+}
+function endScan() {
+	scanning = false;
+	$('#btnGo').prop('disabled', false).text('✦ GENERATE SIGNALS');
+	$('#bar').hide();
+	$('body').css('cursor', 'default');
+}
+
+/* ---------- ui wiring ---------- */
+$('.seg').each(function () {
+	var $seg = $(this), $sel = $('#' + $seg.data('target'));
+	function paint() {
+		$seg.find('button').each(function () {
+			$(this).attr('aria-checked', String($(this).data('v')) === String($sel.val()));
+		});
+	}
+	$seg.on('click', 'button', function () { $sel.val(String($(this).data('v'))); paint(); });
+	paint();
+});
+$('#chkUpcoming, #chkMono').on('change', function () { refreshOutput(false); });
+
+/* live clock */
+var RING = 326.7;
+var reduceMotion = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+function tick() {
+	var d = new Date(), s = d.getSeconds();
+	$('#clkHM').text(pad(d.getHours()) + ':' + pad(d.getMinutes()));
+	$('#clkS').text(pad(s));
+	var ring = document.getElementById('clkRing');
+	ring.style.transition = (s === 0 || reduceMotion) ? 'none' : 'stroke-dashoffset 1s linear';
+	ring.style.strokeDashoffset = RING * (1 - (s + 1) / 60);
+	$('#clkDay').text(d.toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' }));
+}
+try { $('#clkZone').text('Local time, ' + Intl.DateTimeFormat().resolvedOptions().timeZone); } catch (e) { $('#clkZone').text('Local time'); }
+tick(); setInterval(tick, 1000);
+</script>
+
+<script>
+/* ---------- license gate ---------- */
+(function () {
+	var LICENSE_URL = 'https://script.google.com/macros/s/AKfycbwwiYlfncq5GrfYb1T0U4Zw_ITUCtMOOBGkUNBQCzK90_OaLDYF5Cdzmo5HDwGiG9QG/exec'; /* the link ending in /exec */
+	var BOT_LINK = 'https://t.me/LuckyBinaryXPro_bot';
+	var RECHECK_MS = 5 * 60 * 1000;
+
+	var tg = window.Telegram && window.Telegram.WebApp;
+	var initData = (tg && tg.initData) || '';
+	if (tg) { try { tg.ready(); tg.expand(); } catch (e) {} }
+
+	var gate = document.getElementById('lbxGate');
+	var title = document.getElementById('lbxTitle');
+	var msg = document.getElementById('lbxMsg');
+	var keyWrap = document.getElementById('lbxKeyWrap');
+	var keyInput = document.getElementById('lbxKey');
+	var botBtn = document.getElementById('lbxBot');
+	var retryBtn = document.getElementById('lbxRetry');
+	var chip = null;
+
+	function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) {} return null; }
+	function deviceId() {
+		var d = store('lbx_dev');
+		if (!d) { d = 'd' + Math.random().toString(36).slice(2) + Date.now().toString(36); store('lbx_dev', d); }
+		return d;
+	}
+	function hide(el, yes) { el.classList.toggle('lbx-hide', !!yes); }
+
+	function screen(t, m, opts) {
+		opts = opts || {};
+		title.textContent = t;
+		msg.textContent = m;
+		hide(keyWrap, !opts.key);
+		hide(botBtn, !opts.bot);
+		hide(retryBtn, !opts.retry);
+		gate.classList.remove('lbx-hide');
+		document.body.classList.add('lbx-locked');
+		window.__lbxOK = false;
+	}
+
+	function unlock(d) {
+		window.__lbxOK = true;
+		gate.classList.add('lbx-hide');
+		document.body.classList.remove('lbx-locked');
+		var sub = document.querySelector('.brand-sub');
+		if (sub && sub.parentNode) {
+			if (!chip) { chip = document.createElement('div'); chip.className = 'lbx-days'; sub.parentNode.appendChild(chip); }
+			chip.textContent = d.daysLeft + (d.daysLeft === 1 ? ' DAY LEFT' : ' DAYS LEFT');
+		}
+	}
+
+	function locked(reason) {
+		var inTg = !!initData;
+		var bot = { bot: true };
+		if (reason === 'expired') return screen('Your plan has ended', 'Renew in the bot to keep using Lucky Binary X Pro.', bot);
+		if (reason === 'revoked') return screen('Access is turned off', 'Contact support in the bot if you think this is a mistake.', bot);
+		if (reason === 'device') return screen('Key is used on another device', 'Each key works on one device. Use the Telegram bot to open the tool.', { bot: true, key: !inTg });
+		if (reason === 'invalid') return screen('Open this tool from the bot', 'Your Telegram session could not be checked. Close this page and open it again from the bot.', bot);
+		if (reason === 'offline') return screen('Could not check your access', 'Check your connection and try again.', { retry: true });
+		if (reason === 'setup') return screen('Not set up yet', 'The license server address is missing in this file.', {});
+		return screen('Choose a plan to start', inTg ? 'You have no active plan. Pick one in the bot.' : 'Open the bot and pick a plan, or enter your key below.', { bot: true, key: !inTg });
+	}
+
+	function check(silent) {
+		if (LICENSE_URL.indexOf('PASTE_') === 0) return locked('setup');
+		var q = '?action=check&_=' + Date.now();
+		if (initData) {
+			q += '&initData=' + encodeURIComponent(initData);
+		} else {
+			var k = (store('lbx_key') || '').trim();
+			if (!k) { if (!silent) locked('none'); else locked('none'); return; }
+			q += '&key=' + encodeURIComponent(k) + '&dev=' + encodeURIComponent(deviceId());
+		}
+		if (!silent) screen('Checking your access', 'One moment.', {});
+		var ctl = window.AbortController ? new AbortController() : null;
+		var timer = setTimeout(function () { if (ctl) ctl.abort(); }, 15000);
+		fetch(LICENSE_URL + q, ctl ? { signal: ctl.signal } : {})
+			.then(function (r) { return r.json(); })
+			.then(function (d) {
+				clearTimeout(timer);
+				if (d && d.active) unlock(d);
+				else locked(d && d.reason ? d.reason : 'none');
+			})
+			.catch(function () {
+				clearTimeout(timer);
+				if (silent && window.__lbxOK) return; /* keep working through a short outage */
+				locked('offline');
+			});
+	}
+
+	document.getElementById('lbxKeyBtn').addEventListener('click', function () {
+		var v = keyInput.value.trim().toUpperCase();
+		if (!v) { keyInput.focus(); return; }
+		store('lbx_key', v);
+		check(false);
+	});
+	keyInput.addEventListener('keydown', function (e) { if (e.key === 'Enter') document.getElementById('lbxKeyBtn').click(); });
+	retryBtn.addEventListener('click', function () { check(false); });
+	botBtn.addEventListener('click', function (e) {
+		if (tg && initData) { e.preventDefault(); try { tg.close(); } catch (x) { window.open(BOT_LINK, '_blank'); } }
+	});
+	if (tg && initData) botBtn.textContent = 'Back to the bot';
+
+	check(false);
+	setInterval(function () { check(true); }, RECHECK_MS);
+})();
+</script>
+</body>
+</html>
